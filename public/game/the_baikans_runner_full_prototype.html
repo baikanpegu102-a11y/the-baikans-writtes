@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>The Baikan's Runner</title>
+<style>
+:root{--bg:#080616;--panel:#15102a;--purple:#a855f7;--cyan:#22d3ee;--gold:#ffd43b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#281052,#080616 60%);color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+button{font-weight:900;color:#fff;border:1px solid #a855f7;background:linear-gradient(135deg,#5420a3,#17102e);border-radius:12px;padding:11px 16px;cursor:pointer;box-shadow:0 0 12px #8b5cf655}
+button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:not-allowed}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 4%;gap:10px;border-bottom:1px solid #6736a9;background:#090617dd;position:sticky;top:0;z-index:5}
+.logo{font-weight:1000;font-size:clamp(18px,3vw,30px);letter-spacing:1px;color:#e7c8ff;text-shadow:0 0 12px #bd5cff}.logo span{color:#ffdb42}
+.wallet{display:flex;gap:10px;flex-wrap:wrap}.wallet b{background:#21183a;padding:9px 13px;border-radius:20px;border:1px solid #6e48a8}
+main{max-width:1200px;margin:auto;padding:18px}
+.screen{display:none}.screen.active{display:block}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:stretch}
+.heroText,.heroArt,.panel{background:linear-gradient(145deg,#1d1240,#0c0a1c);border:1px solid #713bb5;border-radius:22px;box-shadow:0 0 25px #8b5cf622;padding:22px}
+h1{font-size:clamp(32px,6vw,62px);line-height:.98;margin:8px 0;color:#f4d9ff;text-shadow:0 0 18px #a855f7}h1 span{color:#ffd43b}
+.tag{color:#c7b5e8;font-weight:bold;letter-spacing:2px}.heroText p{color:#d7c9ef;line-height:1.6}.bigplay{font-size:22px;background:linear-gradient(90deg,#ffcf24,#ff8c00);color:#271400;border:0;padding:16px 38px;margin-top:12px}
+.heroArt{min-height:300px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:linear-gradient(#21114a,#101027 60%,#26134c)}
+.runnerArt{font-size:130px;filter:drop-shadow(0 0 20px #b34cff);animation:bob 2s infinite ease-in-out}.city{position:absolute;bottom:0;left:0;right:0;height:38%;background:repeating-linear-gradient(90deg,#17123c 0 35px,#30205c 36px 52px);clip-path:polygon(0 45%,10% 45%,10% 15%,20% 15%,20% 55%,30% 55%,30% 0,43% 0,43% 40%,55% 40%,55% 18%,70% 18%,70% 48%,82% 48%,82% 10%,100% 10%,100% 100%,0 100%);opacity:.9}
+.nav{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.nav button{flex:1;min-width:110px}
+.sectionTitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 12px}.sectionTitle h2{margin:0;color:#e9caff}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.card{background:linear-gradient(160deg,#241744,#100d20);border:1px solid #64409a;border-radius:15px;padding:12px;text-align:center;min-width:0;position:relative}
+.card.selected{border:2px solid #ffd43b;box-shadow:0 0 18px #ffd43b66}.avatar{height:100px;border-radius:12px;display:grid;place-items:center;font-size:60px;margin-bottom:8px;background:radial-gradient(circle,#633c9b,#17102c)}
+.card h3{font-size:14px;margin:6px 0}.card p{font-size:12px;color:#cbbbe6;margin:5px 0}.power{color:#ffd43b!important;font-weight:bold}.card button{font-size:11px;padding:8px 5px;width:100%;margin-top:6px}
+.maps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.mapcard{min-height:125px;text-align:left;background:linear-gradient(135deg,#30205b,#121027);border:1px solid #65409b;border-radius:15px;padding:13px}.mapcard .emoji{font-size:35px}.mapcard h3{margin:6px 0;font-size:14px}.mapcard p{font-size:11px;color:#c9bce0;margin:0}.mapcard.selected{border:2px solid #22d3ee;box-shadow:0 0 15px #22d3ee55}
+.info{color:#c9bce0;font-size:13px;line-height:1.6}
+#gameWrap{position:relative;max-width:900px;margin:auto;border:2px solid #8b5cf6;border-radius:18px;overflow:hidden;background:#080616}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;font-weight:bold;text-shadow:0 2px 4px #000}
+.gameBtns{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px}
+.gameBtns button{pointer-events:auto;background:#211342cc}
+.overlay{position:absolute;inset:0;background:#080616dd;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.overlay h2{font-size:34px;color:#ffd43b;margin:5px}.overlay p{color:#ddd}
+footer{text-align:center;color:#9c8bb8;padding:25px;font-size:12px}
+@keyframes bob{50%{transform:translateY(-12px)}}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.cards,.maps{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;flex-direction:column}.heroArt{min-height:210px}.runnerArt{font-size:100px}}
+</style>
+</head>
+<body>
+<header><div class="logo">THE BAIKAN'S <span>RUNNER</span></div><div class="wallet"><b>🟡 B <span id="coins">0</span></b><b>💎 Pegu <span id="gems">0</span></b><b>🏆 Level <span id="level">1</span>/30</b></div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="hero">
+  <div class="heroText"><div class="tag">RUN • COLLECT • EXPLORE</div><h1>THE BAIKAN'S<br><span>RUNNER</span></h1><p>Race through colorful worlds, collect B Coins and Pegu Diamonds, unlock your favorite runners and beat all 30 levels!</p><button class="bigplay" onclick="startGame()">▶ PLAY NOW</button><p class="info">Selected runner: <b id="homeChar">BAIKAN</b> · Map: <b id="homeMap">City Run</b></p></div>
+  <div class="heroArt"><div class="city"></div><div class="runnerArt" id="heroEmoji">🦸🏻‍♂️</div></div>
+ </div>
+ <div class="nav"><button onclick="show('characters')">👑 Characters</button><button onclick="show('maps')">🗺️ Maps</button><button onclick="show('shop')">🛒 Shop</button><button onclick="startGame()">🏁 Missions / Play</button></div>
+ <div class="panel"><div class="sectionTitle"><h2>YOUR ADVENTURE</h2><span class="info">30 Levels · 10 Worlds · Endless running</span></div><p class="info">Dodge barriers, leap over road blocks, slide under gates and collect glowing B Coins and Pegu Diamonds. Complete runs to earn rewards and unlock more content.</p></div>
+</section>
+<section id="characters" class="screen">
+ <div class="sectionTitle"><h2>👑 CHARACTER SELECT</h2><button onclick="show('home')">← Home</button></div><p class="info">Choose your runner. BAIKAN is the ultimate champion and is unlocked from the start.</p><div class="cards" id="characterCards"></div>
+</section>
+<section id="maps" class="screen">
+ <div class="sectionTitle"><h2>🗺️ MAP SELECT</h2><button onclick="show('home')">← Home</button></div><p class="info">Choose a world to run through. The first two maps are open; earn level progress to unlock the others.</p><div class="maps" id="mapCards"></div>
+</section>
+<section id="shop" class="screen">
+ <div class="sectionTitle"><h2>🛒 RUNNER SHOP</h2><button onclick="show('home')">← Home</button></div><div class="panel"><h2>Daily starter pack</h2><p class="info">Prototype shop: play runs to earn B Coins and Pegu Diamonds. Spend coins to unlock runners.</p><button onclick="claimGift()">🎁 Claim 100 B Coins</button></div>
+</section>
+<section id="game" class="screen">
+ <div class="sectionTitle"><h2>🏁 RUN!</h2><button onclick="show('home')">✕ Exit</button></div>
+ <div id="gameWrap"><canvas id="c" width="900" height="520"></canvas><div class="hud"><span>🟡 <b id="runCoins">0</b> &nbsp; 💎 <b id="runGems">0</b></span><span>🏆 Score: <b id="score">0</b></span></div><div class="gameBtns"><button onclick="move(-1)">◀ LEFT</button><button onclick="jump()">⬆ JUMP</button><button onclick="slide()">⬇ SLIDE</button><button onclick="move(1)">RIGHT ▶</button></div><div id="gameOverlay" class="overlay"><h2>READY?</h2><p>Use arrow keys, A/D, Space or swipe controls.</p><button class="bigplay" onclick="beginRun()">START RUN</button></div></div>
+ <p class="info">Tip: switch between three lanes to avoid obstacles. Jump over blocks and slide under low gates.</p>
+</section>
+</main><footer>THE BAIKAN'S RUNNER · Original endless-runner prototype · Keep running!</footer>
+<script>
+const chars=[
+{name:'BAIKAN',emoji:'🦸🏻‍♂️',power:100,skill:'Shadow Dash',cost:0,desc:'Ultimate runner · speed + shield'},
+{name:'RAKESH',emoji:'🧑🏻‍💻',power:85,skill:'Speed Boost',cost:500,desc:'Short burst of extra speed'},
+{name:'MANAB',emoji:'🧑🏽‍🚀',power:80,skill:'Super Jump',cost:700,desc:'Higher and longer jump'},
+{name:'MUKUNDA',emoji:'🥷🏻',power:82,skill:'Obstacle Smash',cost:900,desc:'Break one obstacle in a run'},
+{name:'DEEPRAJ',emoji:'🕶️',power:79,skill:'Diamond Magnet',cost:1100,desc:'Attract nearby Pegu gems'},
+{name:'RITUMONI',emoji:'👩🏻‍🎤',power:77,skill:'Double Jump',cost:1300,desc:'Extra jump in the air'},
+{name:'PRONAMIKA',emoji:'👩🏻‍🚀',power:78,skill:'Coin Magnet',cost:1500,desc:'Attract nearby B Coins'},
+{name:'TIGER',emoji:'🐯',power:90,skill:'Super Sprint',cost:1700,desc:'Powerful short sprint'},
+{name:'ARJUN',emoji:'🧑🏻‍✈️',power:76,skill:'Shield Power',cost:1900,desc:'One free obstacle hit'},
+{name:'KARTIK',emoji:'🧑🏿‍🎤',power:75,skill:'Slow Motion',cost:2100,desc:'Briefly slows the run'}
+];
+const maps=[['City Run','🌆','Bright city streets'],['Jungle Trail','🌴','Green forest path'],['Snow World','❄️','Icy mountain road'],['Desert Storm','🏜️','Ancient desert ruins'],['Space Zone','🚀','Neon cosmic highway'],['Underwater','🐠','Ocean tunnel'],['Haunted Castle','🏰','Spooky moonlit route'],['Neon City','🌃','Cyberpunk skyline'],['Military Base','🚁','Training ground'],['Volcano Zone','🌋','Lava-lit adventure']];
+let coins=0,gems=0,level=1,selected=0,map=0,unlocked=[0],running=false,lane=1,playerY=0,vy=0,sliding=0,objects=[],score=0,frame=0,speed=5,runC=0,runG=0;
+const $=id=>document.getElementById(id);
+function update(){ $('coins').textContent=coins;$('gems').textContent=gems;$('level').textContent=level;$('homeChar').textContent=chars[selected].name;$('homeMap').textContent=maps[map][0];$('heroEmoji').textContent=chars[selected].emoji;}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');if(id==='game')draw();}
+function renderChars(){ $('characterCards').innerHTML=chars.map((c,i)=>`<div class="card ${i===selected?'selected':''}"><div class="avatar">${c.emoji}</div><h3>${c.name}</h3><p class="power">POWER ${c.power}/100</p><p>${c.skill}</p><p>${c.desc}</p><button ${!unlocked.includes(i)&&coins<c.cost?'disabled':''} onclick="pickChar(${i})">${unlocked.includes(i)?(i===selected?'✓ SELECTED':'SELECT'):('UNLOCK · '+c.cost+' B')}</button></div>`).join('');}
+function pickChar(i){if(!unlocked.includes(i)){if(coins<chars[i].cost)return alert('Not enough B Coins! Play a run to earn coins.');coins-=chars[i].cost;unlocked.push(i);}selected=i;renderChars();update();}
+function renderMaps(){$('mapCards').innerHTML=maps.map((m,i)=>`<button class="mapcard ${i===map?'selected':''}" onclick="pickMap(${i})"><div class="emoji">${m[1]}</div><h3>${i+1}. ${m[0]}</h3><p>${m[2]}</p><p>${i===0?'✓ Available':i===1?'Available':'🔒 Unlock at level '+(i*3+1)}</p></button>`).join('');}
+function pickMap(i){if(i>1&&level<i*3+1)return alert('Reach level '+(i*3+1)+' to unlock this map.');map=i;renderMaps();update();}
+function claimGift(){coins+=100;update();alert('100 B Coins added!');}
+function startGame(){show('game');$('gameOverlay').style.display='flex';$('gameOverlay').querySelector('h2').textContent='READY?';$('gameOverlay').querySelector('p').textContent='Use ← → or A/D to change lanes, Space to jump, ↓ to slide.';$('gameOverlay').querySelector('button').textContent='START RUN';draw();}
+const canvas=$('c'),ctx=canvas.getContext('2d');
+function beginRun(){lane=1;playerY=0;vy=0;sliding=0;objects=[];score=0;frame=0;speed=5;runC=0;runG=0;running=true;$('gameOverlay').style.display='none';$('runCoins').textContent='0';$('runGems').textContent='0';loop();}
+function move(d){lane=Math.max(0,Math.min(2,lane+d));}
+function jump(){if(running&&playerY===0){vy=14;}}
+function slide(){if(running)sliding=35;}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')move(-1);if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')move(1);if(e.key===' '||e.key==='ArrowUp')jump();if(e.key==='ArrowDown'||e.key.toLowerCase()==='s')slide();});
+let tx=0,ty=0;canvas.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});canvas.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(dy<0)jump();else slide();},{passive:true});
+function spawn(){let laneN=Math.floor(Math.random()*3),r=Math.random();objects.push({lane:laneN,z:0,type:r<.43?'coin':r<.55?'gem':r<.78?'block':r<.9?'gate':'truck'});}
+function draw(){let w=900,h=520;ctx.clearRect(0,0,w,h);let grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#25104b');grad.addColorStop(.58,'#17244a');grad.addColorStop(1,'#080817');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+ctx.fillStyle='#17203e';for(let i=0;i<14;i++){let x=i*70;ctx.fillRect(x,100+(i%3)*20,42,180);}
+ctx.fillStyle='#25233d';ctx.beginPath();ctx.moveTo(270,120);ctx.lineTo(630,120);ctx.lineTo(900,520);ctx.lineTo(0,520);ctx.closePath();ctx.fill();
+ctx.strokeStyle='#c3b4fd';ctx.lineWidth=5;for(let x of [390,510]){ctx.beginPath();ctx.moveTo(450+(x-450)*.15,120);ctx.lineTo(x<450?0+(x-390)*.0:900-(630-x)*0,520);ctx.stroke();}
+for(let i=0;i<8;i++){let y=(i*75+(frame*speed)%75);ctx.fillStyle='#e9d5ff';ctx.fillRect(445,y+120,9,28);}
+objects.forEach(o=>{let y=150+o.z*370,spread=45+o.z*170,x=450+(o.lane-1)*spread;let size=18+o.z*38;ctx.font=`${size}px Arial`;ctx.textAlign='center';ctx.fillText(o.type==='coin'?'🟡':o.type==='gem'?'💎':o.type==='block'?'🚧':o.type==='gate'?'🚪':'🚚',x,y);});
+let px=450+(lane-1)*120,py=440-playerY;ctx.font='68px Arial';ctx.textAlign='center';ctx.fillText(chars[selected].emoji,px,py);ctx.fillStyle='#fff';ctx.font='bold 17px Arial';ctx.fillText(chars[selected].name,px,py+22);
+if(!running){ctx.fillStyle='#fff';ctx.font='bold 25px Arial';ctx.fillText('THE BAIKAN’S RUNNER',450,45);}
+}
+function endRun(){running=false;coins+=runC;gems+=runG;let gained=Math.floor(score/350);if(gained>0)level=Math.min(30,level+gained);update();renderChars();renderMaps();$('gameOverlay').style.display='flex';$('gameOverlay').innerHTML=`<h2>RUN OVER</h2><p>Score: ${score} · B Coins: +${runC} · Pegu Diamonds: +${runG}</p><p>Level progress: ${level}/30</p><button class="bigplay" onclick="beginRun()">RUN AGAIN</button><button onclick="show('home')">HOME</button>`;draw();}
+function loop(){if(!running)return;frame++;score+=1;speed=Math.min(10,5+score/1200);if(frame%42===0)spawn();if(vy!==0||playerY>0){playerY+=vy;vy-=.75;if(playerY<=0){playerY=0;vy=0;}}if(sliding>0)sliding--;
+objects.forEach(o=>o.z+=.009*speed/5);
+objects=objects.filter(o=>{if(o.z>.88&&o.z<.99&&o.lane===lane){if(o.type==='coin'){runC++;$('runCoins').textContent=runC;o.z=2;}else if(o.type==='gem'){runG++;$('runGems').textContent=runG;o.z=2;}else if((o.type==='block'&&playerY<35)||(o.type==='gate'&&sliding===0)||o.type==='truck'){endRun();return false;}}return o.z<1.1;});
+$('score').textContent=score;draw();requestAnimationFrame(loop);}
+update();renderChars();renderMaps();draw();
+</script></body></html>
