@@ -11,6 +11,8 @@ import {
   signOut,
 } from "firebase/auth";
 
+const GAME_URL = "/games/run-in-future/index.html";
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
@@ -20,9 +22,19 @@ function App() {
   const [authError, setAuthError] = useState("");
   const [authMessage, setAuthMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [gameOpen, setGameOpen] = useState(false);
 
   useEffect(() => {
     return onAuthStateChanged(auth, setCurrentUser);
+  }, []);
+
+  useEffect(() => {
+    function handleEscape(event) {
+      if (event.key === "Escape") setGameOpen(false);
+    }
+
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
   }, []);
 
   async function handleEmailAuth(event) {
@@ -88,9 +100,13 @@ function App() {
     setMenuOpen(false);
   }
 
+  function openGame() {
+    setGameOpen(true);
+    closeMenu();
+  }
+
   return (
     <div className="bs-site">
-
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
 
@@ -98,8 +114,6 @@ function App() {
         body { margin: 0; background: #070711; }
 
         .bs-site {
-          --purple: #a855f7;
-          --blue: #38bdf8;
           color: #f5f3ff;
           background: #070711;
           font-family: 'Rajdhani', sans-serif;
@@ -131,18 +145,10 @@ function App() {
           backdrop-filter: blur(18px);
         }
 
-        .bs-brand {
-          display: flex;
-          align-items: center;
-          min-width: 0;
-        }
-
         .bs-logo-image {
           width: 155px;
           height: 76px;
-          display: block;
           object-fit: contain;
-          object-position: left center;
         }
 
         .bs-navlinks {
@@ -193,7 +199,6 @@ function App() {
             linear-gradient(#9b6bff22 1px,transparent 1px),
             linear-gradient(90deg,#9b6bff22 1px,transparent 1px);
           background-size: 55px 55px;
-          mask-image: linear-gradient(to bottom,black,transparent);
         }
 
         .bs-hero-inner {
@@ -201,12 +206,13 @@ function App() {
           max-width: 760px;
         }
 
-        .bs-eyebrow {
+        .bs-eyebrow, .bs-label {
           color: #c084fc;
-          letter-spacing: 4px;
+          letter-spacing: 3px;
           font: 700 12px Orbitron;
-          margin-bottom: 25px;
         }
+
+        .bs-eyebrow { margin-bottom: 25px; }
 
         .bs-hero h1 {
           font: 900 clamp(42px,8vw,88px)/1.12 Orbitron;
@@ -257,16 +263,8 @@ function App() {
           box-shadow: 0 0 32px #9333eaaa;
         }
 
-        .bs-btn:disabled {
-          opacity: .6;
-          cursor: not-allowed;
-        }
-
-        .bs-btn-outline {
-          background: transparent;
-          box-shadow: none;
-          border-color: #4b4a67;
-        }
+        .bs-btn:disabled { opacity: .6; cursor: not-allowed; }
+        .bs-btn-outline { background: transparent; box-shadow: none; border-color: #4b4a67; }
 
         .bs-hero-note {
           color: #8d89a5 !important;
@@ -281,14 +279,7 @@ function App() {
         }
 
         .bs-section-dark { background: #0b0a18; }
-
         .bs-section-head { margin-bottom: 42px; }
-
-        .bs-label {
-          color: #b879ff;
-          font: 700 12px Orbitron;
-          letter-spacing: 3px;
-        }
 
         .bs-section h2 {
           font: 800 clamp(30px,5vw,48px) Orbitron;
@@ -334,10 +325,7 @@ function App() {
           border: 1px solid #8b5cf655;
         }
 
-        .bs-card h3 {
-          font: 700 20px Orbitron;
-          margin: 0 0 12px;
-        }
+        .bs-card h3 { font: 700 20px Orbitron; margin: 0 0 12px; }
 
         .bs-card p {
           color: #a6a3ba;
@@ -382,10 +370,7 @@ function App() {
           transform: perspective(240px) rotateX(52deg) scale(1.5) translateY(70px);
         }
 
-        .bs-game-symbol {
-          position: relative;
-          z-index: 1;
-        }
+        .bs-game-symbol { position: relative; z-index: 1; }
 
         .bs-game-symbol strong {
           display: block;
@@ -452,10 +437,7 @@ function App() {
           box-shadow: 0 0 35px #9333ea55;
         }
 
-        .bs-founder h3 {
-          font: 800 25px Orbitron;
-          margin: 0 0 10px;
-        }
+        .bs-founder h3 { font: 800 25px Orbitron; margin: 0 0 10px; }
 
         .bs-founder p {
           color: #a6a3ba;
@@ -470,10 +452,7 @@ function App() {
           font-weight: 700;
         }
 
-        .bs-login {
-          max-width: 520px;
-          margin: auto;
-        }
+        .bs-login { max-width: 520px; margin: auto; }
 
         .bs-login label {
           display: block;
@@ -493,12 +472,7 @@ function App() {
         }
 
         .bs-login input:focus { border-color: #a855f7; }
-
-        .bs-login .bs-btn {
-          width: 100%;
-          margin-top: 18px;
-        }
-
+        .bs-login .bs-btn { width: 100%; margin-top: 18px; }
         .bs-error { color: #fca5a5; margin-top: 15px; }
         .bs-success { color: #86efac; margin-top: 15px; }
 
@@ -516,6 +490,53 @@ function App() {
           object-fit: contain;
           display: block;
           margin: 0 auto 10px;
+        }
+
+        /* GAME PLAYER */
+        .bs-game-player {
+          position: fixed;
+          inset: 0;
+          z-index: 200;
+          display: flex;
+          flex-direction: column;
+          background: #05050c;
+        }
+
+        .bs-game-toolbar {
+          min-height: 64px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 10px 18px;
+          background: #100c20;
+          border-bottom: 1px solid #57317c;
+        }
+
+        .bs-game-toolbar strong {
+          font: 700 16px Orbitron;
+          color: #d8b4fe;
+        }
+
+        .bs-game-toolbar-actions {
+          display: flex;
+          gap: 10px;
+        }
+
+        .bs-game-toolbar button {
+          border: 1px solid #7141a0;
+          border-radius: 8px;
+          color: white;
+          background: #27163d;
+          padding: 9px 14px;
+          cursor: pointer;
+        }
+
+        .bs-game-frame {
+          flex: 1;
+          width: 100%;
+          border: 0;
+          background: #000;
         }
 
         @media(max-width:800px) {
@@ -551,24 +572,18 @@ function App() {
           .bs-hero h1 { letter-spacing: -2px; }
           .bs-game { padding: 15px; }
           .bs-game-art { min-height: 240px; }
+          .bs-game-toolbar strong { font-size: 12px; }
+          .bs-game-toolbar button { padding: 8px; font-size: 12px; }
         }
       `}</style>
 
       {/* NAVIGATION */}
       <nav className="bs-nav">
-        <a href="#home" className="bs-brand" onClick={closeMenu}>
-          <img
-            className="bs-logo-image"
-            src="/baikan-studios-logo.png"
-            alt="BAiKAN STUDIOS"
-          />
+        <a href="#home" onClick={closeMenu}>
+          <img className="bs-logo-image" src="/baikan-studios-logo.png" alt="BAiKAN STUDIOS" />
         </a>
 
-        <button
-          className="bs-menu"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
-        >
+        <button className="bs-menu" onClick={() => setMenuOpen(!menuOpen)}>
           {menuOpen ? "✕" : "☰"}
         </button>
 
@@ -586,32 +601,18 @@ function App() {
       <header className="bs-hero" id="home">
         <div className="bs-wrap">
           <div className="bs-hero-inner">
-            <div className="bs-eyebrow">
-              INDEPENDENT GAME STUDIO · EST. 2026
-            </div>
-
-            <h1>
-              WE BUILD
-              <br />
-              <span className="bs-gradient">NEW WORLDS.</span>
-            </h1>
-
+            <div className="bs-eyebrow">INDEPENDENT GAME STUDIO · EST. 2026</div>
+            <h1>WE BUILD<br /><span className="bs-gradient">NEW WORLDS.</span></h1>
             <p>
               Welcome to BAiKAN STUDIOS — a creative game-development
               project focused on imaginative worlds, exciting gameplay
               and futuristic experiences.
             </p>
-
             <div className="bs-actions">
               <a className="bs-btn" href="#games">Explore Our Game ↗</a>
-              <a className="bs-btn bs-btn-outline" href="#about">
-                Meet the Founder
-              </a>
+              <a className="bs-btn bs-btn-outline" href="#about">Meet the Founder</a>
             </div>
-
-            <p className="bs-hero-note">
-              IMAGINE · CREATE · PLAY
-            </p>
+            <p className="bs-hero-note">IMAGINE · CREATE · PLAY</p>
           </div>
         </div>
       </header>
@@ -622,10 +623,7 @@ function App() {
           <div className="bs-section-head">
             <div className="bs-label">OUR GAME PROJECT</div>
             <h2>Featured <span className="bs-gradient">Game</span></h2>
-            <p>
-              Discover the first game project created under the
-              BAiKAN STUDIOS name.
-            </p>
+            <p>Discover the first game project created under the BAiKAN STUDIOS name.</p>
           </div>
 
           <div className="bs-game">
@@ -639,22 +637,19 @@ function App() {
             <div className="bs-game-copy">
               <div className="bs-label">GAME PROJECT 001</div>
               <h3>RUN IN FUTURE</h3>
-
               <p>
                 Enter a futuristic endless-runner world.
                 Change lanes, jump over obstacles, collect rewards
                 and explore a neon city built for speed.
               </p>
-
               <div className="bs-pills">
                 <span className="bs-pill">3D Runner</span>
                 <span className="bs-pill">Futuristic City</span>
-                <span className="bs-pill">In Development</span>
+                <span className="bs-pill">Playable Game</span>
               </div>
-
-              <a className="bs-btn" href="/game/">
-                Open Game ↗
-              </a>
+              <button className="bs-btn" onClick={openGame}>
+                PLAY NOW ↗
+              </button>
             </div>
           </div>
         </div>
@@ -666,38 +661,24 @@ function App() {
           <div className="bs-section-head">
             <div className="bs-label">WHO WE ARE</div>
             <h2>About <span className="bs-gradient">The Studio</span></h2>
-            <p>
-              A small independent creative project with big ideas
-              for games and interactive experiences.
-            </p>
+            <p>A small independent creative project with big ideas for games and interactive experiences.</p>
           </div>
 
           <div className="bs-grid">
             <article className="bs-card">
               <div className="bs-card-icon">🎮</div>
               <h3>Our Mission</h3>
-              <p>
-                To learn game development and create enjoyable,
-                imaginative gaming experiences.
-              </p>
+              <p>To learn game development and create enjoyable, imaginative gaming experiences.</p>
             </article>
-
             <article className="bs-card">
               <div className="bs-card-icon">🌌</div>
               <h3>Our Vision</h3>
-              <p>
-                To keep exploring new ideas, improving our skills
-                and building original game worlds.
-              </p>
+              <p>To keep exploring new ideas, improving our skills and building original game worlds.</p>
             </article>
-
             <article className="bs-card">
               <div className="bs-card-icon">⚡</div>
               <h3>Our Values</h3>
-              <p>
-                Creativity, curiosity, learning, originality
-                and continuous improvement.
-              </p>
+              <p>Creativity, curiosity, learning, originality and continuous improvement.</p>
             </article>
           </div>
         </div>
@@ -709,37 +690,24 @@ function App() {
           <div className="bs-section-head">
             <div className="bs-label">BUILDING IN PUBLIC</div>
             <h2>Development <span className="bs-gradient">Roadmap</span></h2>
-            <p>
-              Our current focus and the next milestones for the studio.
-            </p>
+            <p>Our current focus and the next milestones for the studio.</p>
           </div>
 
           <div className="bs-grid">
             <article className="bs-card">
               <div className="bs-status">● CURRENT PROJECT</div>
               <h3>RUN IN FUTURE</h3>
-              <p>
-                Developing the game prototype, controls,
-                gameplay and visual world.
-              </p>
+              <p>Developing the game prototype, controls, gameplay and visual world.</p>
             </article>
-
             <article className="bs-card">
               <div className="bs-status">○ PLANNED</div>
               <h3>More Worlds</h3>
-              <p>
-                Planning new environments, characters,
-                challenges and game features.
-              </p>
+              <p>Planning new environments, characters, challenges and game features.</p>
             </article>
-
             <article className="bs-card">
               <div className="bs-status">○ FUTURE GOAL</div>
               <h3>More Games</h3>
-              <p>
-                Exploring ideas for future original projects
-                under BAiKAN STUDIOS.
-              </p>
+              <p>Exploring ideas for future original projects under BAiKAN STUDIOS.</p>
             </article>
           </div>
         </div>
@@ -752,24 +720,18 @@ function App() {
             <div className="bs-label">THE PERSON BEHIND THE PROJECT</div>
             <h2>Meet the <span className="bs-gradient">Founder</span></h2>
           </div>
-
           <div className="bs-founder">
             <div className="bs-founder-mark">B</div>
-
             <div>
               <h3>Baikan Pegu</h3>
               <div className="bs-status">FOUNDER & GAME CREATOR</div>
-
               <p>
                 I'm an aspiring game creator from Assam, India.
                 I enjoy exploring technology, AI and gaming.
                 BAiKAN STUDIOS is my creative project where I learn,
                 experiment and work towards building original games.
               </p>
-
-              <p>
-                <strong>My goal:</strong> Imagine · Create · Play.
-              </p>
+              <p><strong>My goal:</strong> Imagine · Create · Play.</p>
             </div>
           </div>
         </div>
@@ -781,20 +743,12 @@ function App() {
           <div className="bs-section-head">
             <div className="bs-label">LET'S CONNECT</div>
             <h2>Welcome to <span className="bs-gradient">Our World</span></h2>
-
             <p>
               Thank you for visiting BAiKAN STUDIOS.
-              Follow the development journey as we continue
-              learning and creating.
+              Follow the development journey as we continue learning and creating.
             </p>
           </div>
-
-          <a
-            className="bs-btn"
-            href="https://www.instagram.com/"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a className="bs-btn" href="https://www.instagram.com/" target="_blank" rel="noreferrer">
             Visit Instagram ↗
           </a>
         </div>
@@ -806,22 +760,15 @@ function App() {
           <div className="bs-section-head">
             <div className="bs-label">VISITOR ACCOUNT</div>
             <h2>Studio <span className="bs-gradient">Account</span></h2>
-            <p>
-              Sign in or create an account using Firebase authentication.
-            </p>
+            <p>Sign in or create an account using Firebase authentication.</p>
           </div>
 
           <div className="bs-card bs-login">
             {currentUser ? (
               <>
                 <h3>Welcome!</h3>
-                <p>
-                  Signed in as{" "}
-                  {currentUser.displayName || currentUser.email}
-                </p>
-                <button className="bs-btn" onClick={handleLogout}>
-                  Log Out
-                </button>
+                <p>Signed in as {currentUser.displayName || currentUser.email}</p>
+                <button className="bs-btn" onClick={handleLogout}>Log Out</button>
               </>
             ) : (
               <>
@@ -834,9 +781,7 @@ function App() {
                       setAuthError("");
                       setAuthMessage("");
                     }}
-                  >
-                    Login
-                  </button>
+                  >Login</button>
 
                   <button
                     className={`bs-btn ${authMode === "signup" ? "" : "bs-btn-outline"}`}
@@ -846,9 +791,7 @@ function App() {
                       setAuthError("");
                       setAuthMessage("");
                     }}
-                  >
-                    Sign Up
-                  </button>
+                  >Sign Up</button>
                 </div>
 
                 <form onSubmit={handleEmailAuth}>
@@ -869,44 +812,23 @@ function App() {
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder="At least 6 characters"
                     minLength={6}
-                    autoComplete={
-                      authMode === "signup"
-                        ? "new-password"
-                        : "current-password"
-                    }
+                    autoComplete={authMode === "signup" ? "new-password" : "current-password"}
                     required
                   />
 
-                  <button
-                    className="bs-btn"
-                    type="submit"
-                    disabled={loading}
-                  >
-                    {loading
-                      ? "Please wait..."
-                      : authMode === "signup"
-                        ? "Create Account"
-                        : "Login with Email"}
+                  <button className="bs-btn" type="submit" disabled={loading}>
+                    {loading ? "Please wait..." : authMode === "signup" ? "Create Account" : "Login with Email"}
                   </button>
                 </form>
 
-                <button
-                  className="bs-btn bs-btn-outline"
-                  onClick={handleGoogleLogin}
-                  disabled={loading}
-                >
+                <button className="bs-btn bs-btn-outline" onClick={handleGoogleLogin} disabled={loading}>
                   Continue with Google
                 </button>
               </>
             )}
 
-            {authError && (
-              <p className="bs-error" role="alert">{authError}</p>
-            )}
-
-            {authMessage && (
-              <p className="bs-success" role="status">{authMessage}</p>
-            )}
+            {authError && <p className="bs-error" role="alert">{authError}</p>}
+            {authMessage && <p className="bs-success" role="status">{authMessage}</p>}
 
             <p style={{ color: "#89859d", fontSize: "14px", marginTop: "18px" }}>
               Keep your password private.
@@ -917,16 +839,42 @@ function App() {
 
       {/* FOOTER */}
       <footer className="bs-footer">
-        <img
-          className="bs-footer-logo"
-          src="/baikan-studios-logo.png"
-          alt="BAiKAN STUDIOS official logo"
-        />
-
+        <img className="bs-footer-logo" src="/baikan-studios-logo.png" alt="BAiKAN STUDIOS official logo" />
         <p>IMAGINE · CREATE · PLAY</p>
         <p>© 2026 BAiKAN STUDIOS. All rights reserved.</p>
         <p>RUN IN FUTURE is an independent game project.</p>
       </footer>
+
+      {/* GAME PLAYER */}
+      {gameOpen && (
+        <div className="bs-game-player">
+          <div className="bs-game-toolbar">
+            <strong>BAiKAN STUDIOS · RUN IN FUTURE</strong>
+            <div className="bs-game-toolbar-actions">
+              <button
+                onClick={() => {
+                  const frame = document.getElementById("bs-game-frame");
+                  if (frame?.requestFullscreen) frame.requestFullscreen();
+                }}
+              >
+                ⛶ Fullscreen
+              </button>
+              <button onClick={() => setGameOpen(false)}>
+                ✕ Back to Studio
+              </button>
+            </div>
+          </div>
+
+          <iframe
+            id="bs-game-frame"
+            className="bs-game-frame"
+            src={GAME_URL}
+            title="RUN IN FUTURE Game"
+            allow="fullscreen; autoplay; gamepad"
+            allowFullScreen
+          />
+        </div>
+      )}
     </div>
   );
 }
