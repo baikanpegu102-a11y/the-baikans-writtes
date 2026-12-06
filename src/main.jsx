@@ -484,6 +484,7 @@ function App() {
         <div className={`bs-navlinks ${menuOpen ? "open" : ""}`}>
           <a href="#home" onClick={closeMenu}>Home</a>
           <a href="#about" onClick={closeMenu}>About</a>
+          <a href="#games" onClick={closeMenu}>Games</a>
           <a href="#development" onClick={closeMenu}>Development</a>
           <a href="#contact" onClick={closeMenu}>Contact</a>
           <a href="#account" onClick={closeMenu}>Account</a>
@@ -568,6 +569,44 @@ function App() {
                 Creativity, curiosity, learning, originality
                 and continuous improvement.
               </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* GAMES */}
+
+      <section className="bs-section bs-section-dark" id="games">
+        <div className="bs-wrap">
+          <div className="bs-section-head">
+            <div className="bs-label">PLAY OUR PROJECTS</div>
+            <h2>
+              Our <span className="bs-gradient">Games</span>
+            </h2>
+            <p>
+              Explore games created as part of the BAiKAN STUDIOS journey.
+            </p>
+          </div>
+
+          <div className="bs-grid">
+            <article className="bs-card">
+              <div className="bs-card-icon">🚀</div>
+              <div className="bs-status">● AVAILABLE TO PLAY</div>
+              <h3>NEXUS 2099</h3>
+              <p>
+                Enter a futuristic world and experience the NEXUS 2099
+                adventure, created by BAiKAN STUDIOS.
+              </p>
+              <div style={{ marginTop: "22px" }}>
+                <a
+                  className="bs-btn"
+                  href="/games/nexus-2099/index.html"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  PLAY NOW ↗
+                </a>
+              </div>
             </article>
           </div>
         </div>
@@ -673,7 +712,7 @@ function App() {
 
           <a
             className="bs-btn"
-            href="https://www.instagram.com/"
+            href="https://www.instagram.com/_.baikan_/"
             target="_blank"
             rel="noreferrer"
           >
